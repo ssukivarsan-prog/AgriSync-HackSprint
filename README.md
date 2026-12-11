@@ -1,203 +1,200 @@
-<div align="center">
-  <img src="frontend/assets/images/logo_512.png" width="140" alt="AgriVyn Logo" />
-  <h1>🌾 AgriSync — AI-Powered Smart Farming Assistant</h1>
-  <p><strong>Field-deployable AI for crop disease detection, pest surveillance, nutrient analysis, smart irrigation & real-time AI voice advisory calls.</strong></p>
-  <p><em>Smart India Hackathon 2026 — Problem Statement ID: 26180</em></p>
-</div>
+# AgriSync - Portable IoT and AI-Powered Edge Intelligence for Smart Agriculture
 
-<div align="center">
-
-[![Flutter](https://img.shields.io/badge/Flutter-3.41.4-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.141.1-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.13.0-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org)
-[![YOLOv8](https://img.shields.io/badge/Ultralytics-YOLOv8n-blueviolet)](https://ultralytics.com)
-[![Twilio](https://img.shields.io/badge/Twilio-Voice_API-F22F46?logo=twilio&logoColor=white)](https://twilio.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-
-</div>
+**Event:** HackSprint  
+**Team Name:** BITZAPP  
+**Project ID:** HS106  
+**Team ID:** 208  
+**Project Domain:** Artificial Intelligence, Internet of Things, Embedded Systems and Precision Agriculture
 
 ---
 
-## 📋 Table of Contents
+## Problem Statement
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [System Architecture](#-system-architecture)
-- [AI Models & Benchmarks](#-ai-models--benchmarks)
-- [Project Structure](#-project-structure)
-- [Quickstart Guide](#-quickstart-guide)
-- [Admin & Voice Portal](#-admin--voice-portal)
-- [API Reference](#-api-reference)
-- [Contributing](#-contributing)
+Agricultural productivity is significantly affected by unpredictable climatic conditions, declining soil fertility, inefficient irrigation practices, crop diseases, pest infestations, and inadequate access to timely agricultural guidance.
 
----
+Conventional farming practices rely heavily on periodic soil testing, manual crop inspection, regional weather forecasts, and individual farming experience. These approaches often fail to provide timely, field-specific insights, resulting in delayed identification of agricultural risks, excessive resource consumption, increased cultivation expenses, and preventable crop losses.
 
-## 🌟 Overview
+Existing digital agricultural solutions frequently address individual challenges independently, creating a fragmented decision-making process. Farmers are required to depend on multiple platforms for soil analysis, crop disease identification, weather information, and cultivation recommendations.
 
-AgriVyn is a **full-stack, field-deployable precision agriculture platform** built for Indian farming conditions. It combines on-device computer vision, real-time IoT sensor integration, and AI-powered voice advisory calls (in Tamil & English) to empower farmers and village agronomy officers.
+Small and marginal farmers also face challenges related to affordability, limited internet connectivity, digital literacy, and accessibility to agricultural expertise.
 
-**Problem it solves:** Indian farmers—especially small and marginal landholders—lack access to timely, accurate, and affordable agricultural intelligence. AgriVyn puts an AI agronomist in every farmer's pocket, and on every village officer's dashboard.
+Therefore, there is a need for a portable, field-deployable, and intelligent agricultural decision-support system that integrates real-world field measurements, artificial intelligence, and environmental intelligence to deliver practical, accessible, and context-aware farming recommendations.
 
 ---
 
-## ✨ Features
+## Description
 
-| Feature | Technology | Status |
-|---|---|---|
-| 🔬 **Crop Disease Detection** | MobileNetV3-Small · 38 classes | ✅ Live |
-| 🐛 **Pest Surveillance** | YOLOv8n · AgroPest-12 · 12 classes | ✅ Live |
-| 🧪 **Nutrient Deficiency Analysis** | MobileNetV3-Small · 9 classes | ✅ Live |
-| ✂️ **Disease Lesion Segmentation** | YOLOv8n-seg · Polygon masks | ✅ Live |
-| 💧 **Smart Irrigation Engine** | Rule engine + IoT sensor data | ✅ Live |
-| 🌦️ **Multi-Hazard Environment Risk** | XGBoost · Drought/Heat/Disease | ✅ Live |
-| 📞 **AI Voice Advisory Calls** | Twilio + ngrok · Tamil & English | ✅ Live |
-| 💬 **SMS Dispatch** | Twilio SMS · Bilingual alerts | ✅ Live |
-| 🏛️ **Village Officer Admin Portal** | Vanilla HTML/CSS/JS dashboard | ✅ Live |
-| 📊 **Symptom Diagnostic Engine** | Random Forest · ICAR surveys | ✅ Live |
+AgriSync is a portable, field-deployable IoT and AI-powered agricultural decision-support system designed to enable precision agriculture, resource optimization, and climate-resilient farming through edge-oriented intelligence.
 
----
+The system integrates an STM32 Nucleo-based embedded sensing unit with agricultural sensors to collect soil moisture, pH, nitrogen, phosphorus, potassium (NPK), soil temperature, atmospheric temperature, and humidity measurements.
 
-## 🏛️ System Architecture
+Unlike permanently installed monitoring systems, its portable hardware architecture enables representative spatial sampling across multiple locations within an agricultural field. LoRa-based wireless communication supports low-power transmission of field measurements.
 
-```
-AgriSync/
-│
-├── backend/                     # FastAPI Python Backend
-│   ├── main.py                  # App entrypoint, lifespan, CORS, static mounts
-│   ├── admin_web/               # Village Officer Admin Portal (HTML/CSS/JS)
-│   │   ├── index.html           # Single-page admin dashboard
-│   │   ├── admin.js             # All portal logic (farmers, calls, SMS, transcripts)
-│   │   └── admin.css            # Premium dark-green design system
-│   └── app/
-│       ├── api/                 # REST Endpoints
-│       │   ├── predict.py       # POST /predict/unified-scan (disease+pest+nutrient+seg)
-│       │   ├── irrigation.py    # POST /irrigation/recommend
-│       │   ├── environment.py   # POST /environment/risk
-│       │   ├── sensors.py       # GET/POST /sensors (IoT sensor data)
-│       │   ├── farm.py          # GET/POST /farm (polygon, crop metadata)
-│       │   ├── history.py       # GET /history (scan & alert history)
-│       │   ├── models_info.py   # GET /models (model registry)
-│       │   ├── admin.py         # Village officer CRM: farmers, call notes, SMS
-│       │   └── telephony.py     # Twilio Voice: outbound calls, TwiML webhooks,
-│       │                        #   call-log (in-memory live transcripts)
-│       ├── core/
-│       │   └── config.py        # Settings, BASE_DIR, env loading (Pydantic)
-│       ├── db/
-│       │   ├── database.py      # SQLAlchemy async engine & session factory
-│       │   ├── admin_models.py  # ORM: Village, FarmerEntity, SMSDispatchLog, CallNote
-│       │   ├── models.py        # ORM: ScanRecord, AlertHistory
-│       │   └── seed_admin.py    # Seeds realistic Tamil Nadu farmer demo data
-│       ├── schemas/             # Pydantic request/response schemas
-│       └── services/
-│           ├── cv_service.py        # CVEngine: disease, pest, nutrient, segmentation
-│           ├── telephony_service.py # Twilio REST + TwiML builder
-│           ├── irrigation_service.py
-│           ├── environment_service.py
-│           └── ai_advisory_service.py
-│
-├── frontend/                    # Flutter Cross-Platform App
-│   ├── pubspec.yaml             # Dependencies
-│   └── lib/
-│       ├── main.dart            # Responsive shell, navigation, theme
-│       ├── core/
-│       │   ├── api_client.dart  # HTTP service with error handling
-│       │   ├── theme.dart       # Material 3 deep-green agricultural palette
-│       │   └── constants.dart
-│       ├── models/              # Dart data models (ScanResult, FarmData, etc.)
-│       ├── providers/           # FarmProvider (ChangeNotifier state management)
-│       ├── screens/             # 10 feature screens
-│       │   ├── home_dashboard_screen.dart
-│       │   ├── crop_diagnosis_screen.dart
-│       │   ├── pest_detection_screen.dart
-│       │   ├── nutrient_analysis_screen.dart
-│       │   ├── irrigation_screen.dart
-│       │   ├── environment_screen.dart
-│       │   ├── farm_analytics_screen.dart
-│       │   ├── education_portal_screen.dart
-│       │   ├── crop_quotation_screen.dart
-│       │   └── quick_demo_screen.dart
-│       └── widgets/             # Reusable components
-│           ├── metric_card.dart
-│           ├── bounding_box_painter.dart
-│           └── demo_mode_banner.dart
-│
-├── models/                      # AI Model Checkpoints
-│   ├── disease/                 # MobileNetV3 (38-class PlantVillage)
-│   ├── pest/                    # YOLOv8n (AgroPest-12, 12-class)
-│   ├── nutrient/                # MobileNetV3 (EarlyNSD 9-class)
-│   ├── segmentation/            # YOLOv8n-seg (Sugarcane lesion masks)
-│   ├── diagnostic/              # RandomForest symptom model
-│   ├── environment/             # XGBoost multi-hazard risk model
-│   └── exported/                # ONNX & TFLite edge-ready exports
-│
-├── training/                    # Model Training Pipelines
-│   ├── train_disease.py
-│   ├── train_pest_yolo.py
-│   ├── train_nutrient.py
-│   └── train_segmentation.py
-│
-├── scripts/                     # Developer Utilities
-│   ├── get_server_urls.py       # Print all connection URLs for current network
-│   └── seed_database.py
-│
-├── tests/                       # Test Suite
-│   ├── test_api.py              # FastAPI endpoint integration tests
-│   └── test_cv_inference.py     # CV model inference unit tests
-│
-├── docs/                        # Documentation
-│   ├── api_reference.md
-│   └── architecture.md
-│
-├── configs/                     # Model config files
-├── reports/                     # Evaluation reports, confusion matrices
-├── .env.example                 # Environment variable template
-├── start_server.py              # One-command server launcher
-├── start_voice_calls.py         # Launches backend + ngrok tunnel
-└── README.md
-```
+The artificial intelligence architecture incorporates MobileNetV3-based computer vision for crop-health screening, including disease, pest, and nutrient-deficiency analysis. XGBoost-based machine learning supports structured agricultural data analysis and field-level risk assessment.
+
+Through multimodal data fusion, AgriSync combines sensor measurements, crop images, weather information, crop growth stages, previous cropping patterns, farm history, and farmer observations to generate context-aware agricultural insights.
+
+The system supports irrigation planning, nutrient management, crop-health assessment, environmental risk identification, and pre-sowing crop suitability recommendations.
+
+A cross-platform Flutter application provides a farmer-centric interface for accessing agricultural insights and recommendations. A FastAPI-based backend manages data processing, AI inference, application communication, and advisory services.
+
+The Village Officer Admin Portal supports centralized agricultural monitoring, while Twilio-based voice advisory integration aims to improve accessibility for farmers who face digital literacy and language barriers.
+
+Its edge-oriented architecture is designed to reduce dependence on continuous cloud connectivity, making the solution adaptable to connectivity-constrained agricultural environments.
+
+By combining portable hardware, embedded systems, artificial intelligence, and accessible digital services, AgriSync bridges the gap between agricultural data collection and practical decision-making, supporting sustainable, resource-efficient, and climate-resilient farming.
 
 ---
 
-## 📊 AI Models & Benchmarks
+## Key Features
 
-> **All metrics are from real validation runs on held-out test sets — no simulation.**
+- **Portable Multi-Parameter Field Sensing:** An STM32-based portable sensing unit for collecting soil moisture, pH, NPK, soil temperature, atmospheric temperature, and humidity measurements across representative field locations.
 
-| Model | Task | Dataset | Architecture | Validation Accuracy | Precision | Latency (CPU) | Size |
-|---|---|---|---|---|---|---|---|
-| Disease Classifier | 38-class leaf pathology | PlantVillage 54k | MobileNetV3-Small | **96.18%** | **96.46%** | **5.94 ms** | 6.07 MB |
-| AgroPest-12 Detector | 12-class pest bounding box | AgroPest-12 13k | YOLOv8n (3.0M params) | — | **87.71%** mAP50 | **43.3 ms** | 5.93 MB |
-| Nutrient Classifier | Gourd N/K/Healthy stress | EarlyNSD 2.7k | MobileNetV3-Small | **49.63%** | **55.05%** | **18.4 ms** | 5.95 MB |
-| Lesion Segmentor | Sugarcane polygon lesion % | Field masks | YOLOv8n-seg (3.2M) | 41.7% Recall | **mAP50 0.19** | **54.19 ms** | 6.43 MB |
-| Symptom Diagnostic | Questionnaire symptom check | ICAR Surveys | RandomForest (100 est.) | **100.0%** | **100.0%** | **0.42 ms** | 0.31 MB |
+- **AI-Powered Crop Health Diagnostics:** Computer vision-based disease screening, pest identification, nutrient-deficiency analysis, and image segmentation to support early identification of potential crop-health risks.
 
-**Total AI suite footprint: < 25 MB** — runs entirely on CPU, no GPU required.
+- **Intelligent Field Risk Assessment:** XGBoost-based machine learning for analysing structured soil and environmental data to identify potential agricultural risks and support informed interventions.
+
+- **Multimodal Contextual Intelligence:** Integration of sensor measurements, crop images, weather information, crop growth stages, farm history, and farmer observations to generate context-aware agricultural recommendations.
+
+- **Climate-Aware Resource Management:** Field-specific decision support for irrigation planning, nutrient management, water stress, heat stress, and weather-related agricultural risks.
+
+- **Pre-Sowing Crop Intelligence:** Crop suitability and cropping-pattern recommendations based on soil characteristics, seasonal conditions, water availability, and previous cultivation history.
+
+- **Edge Intelligence and LoRa Communication:** Edge-oriented processing architecture combined with low-power wireless communication for agricultural environments with limited internet connectivity.
+
+- **Accessible Agricultural Advisory Platform:** A cross-platform Flutter application, Village Officer Admin Portal, and Twilio-based voice advisory integration designed to improve the accessibility of agricultural intelligence.
 
 ---
 
-## 🚀 Quickstart Guide
+## Technologies Used
+
+### Programming Languages
+
+| Technology | Application |
+|------------|-------------|
+| Python | Artificial intelligence, machine learning, backend development and data processing |
+| Embedded C | Microcontroller programming and sensor interfacing |
+| Dart | Cross-platform application development |
+
+### Frontend and Backend
+
+| Technology | Application |
+|------------|-------------|
+| Flutter | Mobile, web and desktop application development |
+| FastAPI | Backend services and REST API development |
+| Uvicorn | ASGI application server |
+| REST APIs | Application communication and service integration |
+| Swagger UI | Interactive API documentation and testing |
+
+### Artificial Intelligence and Machine Learning
+
+| Technology | Application |
+|------------|-------------|
+| MobileNetV3 | AI-powered crop-image analysis |
+| XGBoost | Structured agricultural data analysis and risk assessment |
+| PyTorch | Deep learning model development and inference |
+| Computer Vision | Disease, pest, nutrient-deficiency and segmentation analysis |
+| Multimodal Data Fusion | Context-aware agricultural intelligence |
+| Edge Computing | Localized and connectivity-aware processing architecture |
+
+### Hardware and Embedded Systems
+
+| Component | Application |
+|-----------|-------------|
+| STM32 Nucleo | Embedded processing and sensor data acquisition |
+| Soil Moisture Sensor | Soil moisture monitoring |
+| Soil pH Sensor | Soil acidity and alkalinity assessment |
+| NPK Sensor | Soil nutrient-level assessment |
+| Soil Temperature Sensor | Soil thermal condition monitoring |
+| Atmospheric Temperature and Humidity Sensor | Environmental condition monitoring |
+| LoRa Communication Modules | Low-power wireless field communication |
+| Portable Hardware Enclosure | Field deployment and representative spatial sampling |
+
+### External Services and Communication
+
+| Technology | Application |
+|------------|-------------|
+| Weather APIs | Weather information and environmental forecasts |
+| Twilio | Voice call and agricultural advisory integration |
+| ngrok | Public webhook tunnelling for communication services |
+
+---
+
+## Tools Used
+
+| Tool | Purpose |
+|------|---------|
+| Visual Studio Code | Software and application development |
+| STM32CubeIDE | Embedded firmware development |
+| STM32CubeMX | Microcontroller configuration and peripheral initialization |
+| Flutter SDK | Cross-platform application development and testing |
+| Python Development Environment | Artificial intelligence and machine learning development |
+| Swagger UI | API validation and interactive testing |
+| Twilio Console | Voice communication configuration |
+| ngrok | Webhook tunnelling and integration testing |
+| Git | Distributed version control |
+| GitHub | Source code management, documentation and collaborative development |
+
+---
+
+## Team Members
+
+**Team Name:** BITZAPP  
+**Project ID:** HS106  
+**Team ID:** 208  
+**Team Size:** 6 Members
+
+| Name             | Roll Number  |                                           Role                                      |
+|------------------|--------------|-------------------------------------------------------------------------------------|
+| Prasanna G G     | 7376241CS326 | Software Architecture, Backend Development and System Integration (CSE)             |
+| Sukivarsan S     | 7376242AL199 | AI/ML Engineering, Computer Vision and Edge Intelligence (AI & ML)                  |
+| Priyanka R       | 7376241CS330 | Frontend Development, UI/UX Engineering and Application Integration (CSE)           |
+| Kavipriya S      | 7376241CS234 | Software Development, API Integration and Quality Assurance (CSE)                   |
+| Santhosh Kumar K | 7376251ME147 | Mechanical Design, Portable Enclosure and Field Deployment Engineering (Mechanical) |
+| Divesh N M       | 7376251EI113 | Embedded Systems, Sensor Instrumentation and IoT Hardware Integration (E&I)         |
+
+---
+
+## How to Run
 
 ### Prerequisites
 
-- **Python** 3.10+ (Tested on 3.14)
-- **Flutter** 3.20+ (Tested on 3.41.4)
-- **Git**
-- *(Optional)* [ngrok](https://ngrok.com) for real phone call webhooks
+Ensure that the following software and development tools are installed before proceeding:
+
+- **Python:** 3.10+ (Tested on 3.14)
+- **Flutter:** 3.20+ (Tested on 3.41.4)
+- **Git:** For repository cloning and version control
+- **ngrok:** Optional, for real phone call webhooks
+- **STM32CubeIDE:** For embedded firmware development and hardware configuration
+- **Android SDK:** Required for Android application development and execution
 
 ### 1. Clone the Repository
 
+Clone the AgriSync-HackSprint repository to your local machine.
+
 ```bash
-git clone https://github.com/ssukivarsan-prog/AgriSync.git
-cd AgriSync
+git clone https://github.com/ssukivarsan-prog/AgriSync-HackSprint.git
+cd AgriSync-HackSprint
 ```
 
-### 2. Configure Environment
+### 2. Configure the Environment
+
+Create the environment configuration file using the provided template.
+
+**Linux / macOS**
 
 ```bash
 cp .env.example .env
-# Edit .env with your Twilio credentials (for voice calls)
 ```
 
-`.env` variables:
+**Windows PowerShell**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the `.env` file with the required Twilio credentials and server configuration for voice call functionality.
+
 ```env
 TWILIO_ACCOUNT_SID=your_account_sid
 TWILIO_AUTH_TOKEN=your_auth_token
@@ -206,130 +203,208 @@ PUBLIC_SERVER_URL=https://your-ngrok-url.ngrok-free.app
 DEFAULT_CALL_LANGUAGE=ta
 ```
 
-### 3. Install Python Dependencies
+The Twilio and public server configurations are required when enabling real phone call functionality.
+
+**Security Note:** Never commit actual API credentials, authentication tokens, or the `.env` file to the public repository.
+
+### 3. Set Up the Python Environment
+
+Creating a virtual environment is recommended to isolate project dependencies.
 
 ```bash
-pip install -r backend/requirements.txt
+python -m venv .venv
+```
+
+**Windows PowerShell**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS**
+
+```bash
+source .venv/bin/activate
+```
+
+Install the required backend libraries and machine learning dependencies.
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r backend/requirements.txt
 ```
 
 ### 4. Download Model Weights
 
-> Model `.pt` files are excluded from git due to size. Download from [Releases](https://github.com/ssukivarsan-prog/AgriSync/releases) and place in `models/` subdirectories.
+The trained model `.pt` files are excluded from Git due to their file size.
 
-```
+Download the required model weights from the original AgriSync [Releases](https://github.com/ssukivarsan-prog/AgriSync/releases) page and place them in their corresponding model directories.
+
+The expected directory structure is:
+
+```text
 models/
-├── disease/disease_model_v1.pt
-├── pest/pest_model_v1.pt
-├── nutrient/nutrient_model_v1.pt
-├── segmentation/seg_model_v1.pt
-└── diagnostic/   (auto-trains on first run)
+├── disease/
+│   └── disease_model_v1.pt
+├── pest/
+│   └── pest_model_v1.pt
+├── nutrient/
+│   └── nutrient_model_v1.pt
+├── segmentation/
+│   └── seg_model_v1.pt
+└── diagnostic/
+    └── (auto-trains on first run)
 ```
+
+| Model | Purpose |
+|-------|---------|
+| Disease Model | Crop disease screening |
+| Pest Model | Pest identification |
+| Nutrient Model | Nutrient-deficiency analysis |
+| Segmentation Model | Crop-image region segmentation |
+| Diagnostic Model | Structured agricultural data analysis |
+
+Ensure that the required model weights are available before initiating AI-powered crop diagnostics.
 
 ### 5. Start the Backend Server
+
+From the project root directory, launch the FastAPI backend using Uvicorn.
 
 ```bash
 python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
-Or use the convenience launcher:
+Alternatively, use the convenience launcher:
 
 ```bash
 python start_server.py
 ```
 
-| URL | Purpose |
-|---|---|
-| `http://localhost:8000/docs` | Interactive Swagger API docs |
-| `http://localhost:8000/api/health` | Backend health check |
-| `http://localhost:8000/admin` | Village Officer Admin Portal |
+Once the backend server is running, the following endpoints are available:
 
-### 6. Launch Flutter App
+| URL | Purpose |
+|-----|---------|
+| http://localhost:8000/docs | Interactive Swagger API Documentation |
+| http://localhost:8000/api/health | Backend Health Check |
+| http://localhost:8000/admin | Village Officer Admin Portal |
+
+Keep the backend server running while using the frontend application.
+
+### 6. Launch the Flutter Application
+
+Open a separate terminal from the project root directory and navigate to the frontend directory.
 
 ```bash
 cd frontend
 flutter pub get
+```
 
-# Android device/emulator
+Check the Flutter development environment:
+
+```bash
+flutter doctor
+```
+
+Identify available devices:
+
+```bash
+flutter devices
+```
+
+Run the application on the preferred platform.
+
+**Android Device or Emulator**
+
+```bash
 flutter run -d android
+```
 
-# Chrome / Web
+If the Android device is not automatically selected, use its device ID from `flutter devices`.
+
+```bash
+flutter run -d <device-id>
+```
+
+**Chrome / Web**
+
+```bash
 flutter run -d chrome
+```
 
-# Windows Desktop
+**Windows Desktop**
+
+```bash
 flutter run -d windows
 ```
 
-Set the **Server URL** in the app settings to your machine's IP:
-- USB tethered phone: `http://127.0.0.1:8000/api`
-- Wi-Fi: `http://<your-local-ip>:8000/api`
+### 7. Configure Backend Connectivity
 
----
+Set the **Server URL** in the Flutter application settings according to the device being used.
 
-## 🏛️ Admin & Voice Portal
+| Connection Type | Server URL |
+|-----------------|------------|
+| Web / Desktop | `http://127.0.0.1:8000/api` |
+| Android Emulator | `http://10.0.2.2:8000/api` |
+| USB with ADB Reverse | `http://127.0.0.1:8000/api` |
+| Wi-Fi Connected Device | `http://<your-local-ip>:8000/api` |
 
-The **Village Officer Admin Portal** (`http://localhost:8000/admin`) is a standalone web app for agronomy field officers:
+For a physical Android device connected through USB with USB debugging enabled, configure ADB reverse port forwarding:
 
-- 👥 **Farmer CRM** — manage farmer profiles, crop data, and IoT sensor readings
-- 📞 **Real AI Phone Calls** — one-click outbound Twilio Voice calls with Tamil/English advisory
-- 📡 **Live Call Transcripts** — auto-refreshing chat-style view of farmer↔AI phone conversations
-- 💬 **Bilingual SMS Dispatch** — one-click Tamil + English advisory SMS
-- 📊 **Call Notes & Follow-up** — log officer observations and action items per farmer
-- 🗺️ **Interactive Field Map** — acre map with per-zone moisture and risk overlays
+```bash
+adb reverse tcp:8000 tcp:8000
+```
 
-### Setting up Real Phone Calls
+For Wi-Fi connectivity, ensure that the mobile device and backend server are connected to the same network.
 
-1. Get a free Twilio account at [twilio.com](https://www.twilio.com)
-2. Add your Twilio credentials to `.env`
-3. Start ngrok: `ngrok http 8000`
-4. Update `PUBLIC_SERVER_URL` in `.env` with the ngrok HTTPS URL
-5. Open the Admin Portal → click a farmer → click **📞 Ring Mobile Phone Now**
+Verify that the configured server address is accessible from the device and that the system firewall permits the required local connection.
 
----
+### 8. Enable Voice Call Integration (Optional)
 
-## 📡 API Reference
+To enable real phone call webhooks, expose the local backend server using ngrok.
 
-Base URL: `http://localhost:8000/api/v1`
+```bash
+ngrok http 8000
+```
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/predict/unified-scan` | Run disease + pest + nutrient + segmentation |
-| `POST` | `/irrigation/recommend` | Smart irrigation recommendation |
-| `POST` | `/environment/risk` | Multi-hazard environmental risk assessment |
-| `GET` | `/sensors` | Get current IoT sensor readings |
-| `POST` | `/telephony/call-real-phone` | Initiate real AI outbound phone call |
-| `GET` | `/telephony/call-log` | Get live call conversation transcripts |
-| `POST` | `/telephony/twiml/welcome` | Twilio TwiML welcome webhook |
-| `POST` | `/telephony/twiml/conversation` | Twilio TwiML speech AI conversation |
-| `GET` | `/admin/farmers` | List all farmers in the CRM |
-| `POST` | `/admin/send-sms` | Dispatch bilingual advisory SMS |
+Copy the generated public HTTPS URL and update the following variable in the `.env` file:
 
-Full interactive docs: `http://localhost:8000/docs`
+```env
+PUBLIC_SERVER_URL=https://your-ngrok-url.ngrok-free.app
+```
 
----
+Ensure that the Twilio account credentials and registered phone number are correctly configured.
 
-## 🤝 Contributing
+Configure the corresponding Twilio webhook settings according to the backend voice endpoints and restart the backend server.
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -m 'Add: your feature description'`
-4. Push to the branch: `git push origin feature/your-feature`
-5. Open a Pull Request
+Voice advisory functionality requires valid Twilio credentials, an active public webhook URL, and internet connectivity.
 
----
+### 9. Hardware Setup and Field Deployment
 
-## ⚖️ Responsible AI & Disclaimer
+The hardware subsystem consists of an STM32 Nucleo-based embedded sensing unit, agricultural sensors, LoRa communication modules, and a portable field-deployment enclosure.
 
-AgriVyn provides AI-assisted agronomic decision support based on agricultural university protocols (ICAR / FAO guidelines). Recommendations are decision support tools — farmers should always verify critical chemical interventions through physical field inspections and qualified agronomy extension officers.
+The hardware setup involves:
 
----
+1. Connecting the agricultural sensors to the STM32-based sensing unit according to the project-specific circuit configuration.
+2. Configuring the microcontroller peripherals using STM32CubeMX.
+3. Building and uploading the embedded firmware using STM32CubeIDE.
+4. Calibrating the sensors according to their specifications and measurement requirements.
+5. Configuring LoRa communication between the transmitting and receiving units.
+6. Verifying sensor data acquisition and communication.
+7. Integrating the acquired field measurements with the agricultural decision-support platform.
 
-## 📄 License
+Hardware configuration must follow the actual circuit design, sensor specifications, firmware configuration, and communication parameters used in the prototype.
 
-This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
+### 10. Verify the Application
 
----
+After completing the setup, verify the following components:
 
-<div align="center">
-  <strong>Built with ❤️ for Indian farmers — Smart India Hackathon 2026</strong><br/>
-  <em>AgriVyn Team · Problem Statement ID: 26180</em>
-</div>
+- Backend availability through the health-check endpoint.
+- Availability of the required AI model weights.
+- Successful connection between the Flutter application and backend server.
+- Crop-image processing and AI-powered diagnostics.
+- Structured agricultural data processing.
+- Sensor data acquisition and communication, when hardware is connected.
+- Village Officer Admin Portal functionality.
+- Voice advisory integration, if Twilio and ngrok are configured.
+
+The AgriSync platform can now be used for local execution, agricultural diagnostics, API testing, system integration, and prototype demonstration, subject to the availability of the required hardware, model weights, dependencies, and service configurations.
