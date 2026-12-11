@@ -1,4 +1,4 @@
-# AgriSync - Portable IoT and AI-Powered Edge Intelligence for Smart Agriculture
+#AgriSync – AI-Powered IoT-Based Smart Agriculture Monitoring and Decision Support System
 
 **Event:** HackSprint  
 **Team Name:** BITZAPP  
